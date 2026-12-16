@@ -1,0 +1,50 @@
+---
+import Base from '../../layouts/Base.astro';
+import Tags from '../../components/Tags.astro';
+import { formatDate, getTalks, latestEventDate } from '../../lib/content';
+
+const talks = await getTalks();
+const now = new Date();
+---
+
+<Base title="Talks" description="Conference talks by Sandon Jacobs, with slides, videos and demo code.">
+  <h1>Talks</h1>
+  <p class="lede">Conference and meetup talks, with slides, recordings and the demo code behind them.</p>
+  <ul class="list">
+    {
+      talks.map((talk) => {
+        const latest = latestEventDate(talk);
+        return (
+          <li>
+            <h3>
+              <a href={`/talks/${talk.id}/`}>{talk.data.title}</a>
+              {talk.data.draft && <span class="muted small"> (draft)</span>}
+              {latest && latest > now && <span class="upcoming small">upcoming</span>}
+            </h3>
+            <p class="muted small">
+              {talk.data.events.length
+                ? talk.data.events
+                    .map((e) => (e.date ? `${e.name} (${formatDate(e.date)})` : e.name))
+                    .join(' · ')
+                : 'Events to be added'}
+            </p>
+            <p>{talk.data.abstract}</p>
+            <Tags tags={talk.data.tags} linked={false} />
+          </li>
+        );
+      })
+    }
+  </ul>
+</Base>
+
+<style>
+  .upcoming {
+    margin-left: 0.5rem;
+    padding: 0.05rem 0.45rem;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--bg);
+    font-weight: 600;
+    vertical-align: middle;
+  }
+</style>

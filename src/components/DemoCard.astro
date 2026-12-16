@@ -1,0 +1,41 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { getRepo, repoUrl } from '../lib/github';
+import { formatDate } from '../lib/content';
+
+interface Props {
+  demo: CollectionEntry<'demos'>;
+}
+const { demo } = Astro.props;
+const info = await getRepo(demo.data.repo);
+const stack = demo.data.stack.length ? demo.data.stack : info?.language ? [info.language] : [];
+---
+
+<article class="card">
+  <h3>
+    <a href={`/demos/${demo.id}/`}>{demo.data.title}</a>
+    {demo.data.draft && <span class="muted small"> (draft)</span>}
+  </h3>
+  <p>{demo.data.summary}</p>
+  <p class="meta muted small">
+    {demo.data.liveUrl && <><a href={demo.data.liveUrl}>Try it live ↗</a> · </>}
+    <a href={info?.url ?? repoUrl(demo.data.repo)}>{demo.data.repo}</a>
+    {info && <span> · ★ {info.stars} · updated {formatDate(info.pushedAt)}</span>}
+  </p>
+  {stack.length > 0 && <p class="stack small">{stack.join(' · ')}</p>}
+</article>
+
+<style>
+  h3 {
+    margin: 0 0 0.35rem;
+    font-size: 1.05rem;
+  }
+  p {
+    margin: 0.3rem 0 0;
+  }
+  .stack {
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+</style>

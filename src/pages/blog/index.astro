@@ -1,0 +1,13 @@
+---
+import Base from '../../layouts/Base.astro';
+import WritingList from '../../components/WritingList.astro';
+import { getPosts } from '../../lib/content';
+
+const posts = await getPosts();
+---
+
+<Base title="Blog" description="Long-form articles by Sandon Jacobs.">
+  <h1>Blog</h1>
+  <p class="lede">Long-form articles. For shorter takes, see <a href="/notes/">notes</a>.</p>
+  {posts.length ? <WritingList items={posts} /> : <p class="muted">The first post is on its way.</p>}
+</Base>

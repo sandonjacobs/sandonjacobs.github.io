@@ -1,0 +1,32 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { formatDate } from '../lib/content';
+
+type Item = CollectionEntry<'posts'> | CollectionEntry<'notes'>;
+interface Props {
+  items: Item[];
+  /** Show "Post" / "Note" next to each date when lists are mixed. */
+  showKind?: boolean;
+}
+const { items, showKind = false } = Astro.props;
+
+const href = (i: Item) => (i.collection === 'posts' ? `/blog/${i.id}/` : `/notes/${i.id}/`);
+---
+
+<ul class="list">
+  {
+    items.map((item) => (
+      <li>
+        <h3>
+          <a href={href(item)}>{item.data.title}</a>
+          {item.data.draft && <span class="muted small"> (draft)</span>}
+        </h3>
+        <p class="muted small">
+          <time datetime={item.data.date.toISOString()}>{formatDate(item.data.date)}</time>
+          {showKind && <span> · {item.collection === 'posts' ? 'Post' : 'Note'}</span>}
+        </p>
+        {'description' in item.data && <p>{item.data.description}</p>}
+      </li>
+    ))
+  }
+</ul>

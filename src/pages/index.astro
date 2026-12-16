@@ -1,0 +1,95 @@
+---
+import Base from '../layouts/Base.astro';
+import WritingList from '../components/WritingList.astro';
+import DemoCard from '../components/DemoCard.astro';
+import { getDemos, getNotes, getPosts, getTalks, latestEventDate, formatDate } from '../lib/content';
+
+const writing = [...(await getPosts()), ...(await getNotes())]
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 6);
+const talks = (await getTalks()).slice(0, 4);
+const demos = (await getDemos()).filter((d) => d.data.featured).slice(0, 4);
+---
+
+<Base>
+  <section class="intro">
+    <h1>Hi, I'm Sandon.</h1>
+    <p class="lede">
+      I'm a JVM developer who spends most days with Apache Kafka, Apache Flink and stream processing. I
+      work at Confluent, an IBM company. Here you'll find my articles, short notes, the talks I give,
+      and the demo code that goes with them.
+    </p>
+  </section>
+
+  {
+    writing.length > 0 && (
+      <section>
+        <div class="section-head">
+          <h2>Latest writing</h2>
+          <a class="small" href="/blog/">All posts →</a>
+        </div>
+        <WritingList items={writing} showKind />
+      </section>
+    )
+  }
+
+  <section>
+    <div class="section-head">
+      <h2>Talks</h2>
+      <a class="small" href="/talks/">All talks →</a>
+    </div>
+    <ul class="list">
+      {
+        talks.map((t) => {
+          const d = latestEventDate(t);
+          const ev = t.data.events[0];
+          return (
+            <li>
+              <h3>
+                <a href={`/talks/${t.id}/`}>{t.data.title}</a>
+              </h3>
+              {ev && (
+                <p class="muted small">
+                  {ev.name}
+                  {d && ` · ${formatDate(d)}`}
+                </p>
+              )}
+            </li>
+          );
+        })
+      }
+    </ul>
+  </section>
+
+  {
+    demos.length > 0 && (
+      <section>
+        <div class="section-head">
+          <h2>Featured demos</h2>
+          <a class="small" href="/demos/">All demos →</a>
+        </div>
+        <div class="grid">
+          {demos.map((demo) => (
+            <DemoCard demo={demo} />
+          ))}
+        </div>
+      </section>
+    )
+  }
+</Base>
+
+<style>
+  .intro h1 {
+    font-size: 2.4rem;
+  }
+  .grid {
+    display: grid;
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+  @media (min-width: 640px) {
+    .grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+</style>

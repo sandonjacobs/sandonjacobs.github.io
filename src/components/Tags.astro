@@ -1,0 +1,20 @@
+---
+import { slugifyTag } from '../lib/content';
+
+interface Props {
+  tags: string[];
+  /** Link each tag to its /tags/ page. Talks and demos don't have tag pages. */
+  linked?: boolean;
+}
+const { tags, linked = true } = Astro.props;
+---
+
+{
+  tags.length > 0 && (
+    <ul class="tags">
+      {tags.map((t) => (
+        <li>{linked ? <a class="tag" href={`/tags/${slugifyTag(t)}/`}>{t}</a> : <span class="tag">{t}</span>}</li>
+      ))}
+    </ul>
+  )
+}

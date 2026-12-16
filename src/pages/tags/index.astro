@@ -1,0 +1,34 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getNotes, getPosts, slugifyTag } from '../../lib/content';
+
+const counts = new Map<string, { label: string; count: number }>();
+for (const item of [...(await getPosts()), ...(await getNotes())]) {
+  for (const label of item.data.tags) {
+    const slug = slugifyTag(label);
+    const entry = counts.get(slug) ?? { label, count: 0 };
+    entry.count++;
+    counts.set(slug, entry);
+  }
+}
+const tags = [...counts].sort((a, b) => b[1].count - a[1].count || a[1].label.localeCompare(b[1].label));
+---
+
+<Base title="Tags">
+  <h1>Tags</h1>
+  {
+    tags.length ? (
+      <ul class="tags">
+        {tags.map(([slug, { label, count }]) => (
+          <li>
+            <a class="tag" href={`/tags/${slug}/`}>
+              {label} ({count})
+            </a>
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <p class="muted">No tags yet.</p>
+    )
+  }
+</Base>
