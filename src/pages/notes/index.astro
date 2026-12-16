@@ -1,0 +1,47 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Tags from '../../components/Tags.astro';
+import { formatDate, getNotes } from '../../lib/content';
+
+// Notes are short, so the index shows them in full, like a feed.
+const notes = await Promise.all(
+  (await getNotes()).map(async (note) => ({ note, Content: (await render(note)).Content })),
+);
+---
+
+<Base title="Notes" description="Short notes, TILs and links from Sandon Jacobs.">
+  <h1>Notes</h1>
+  <p class="lede">Short takes, things I learned, and links worth sharing.</p>
+  <ul class="list">
+    {
+      notes.map(({ note, Content }) => (
+        <li>
+          <p class="muted small">
+            <a href={`/notes/${note.id}/`}>
+              <time datetime={note.data.date.toISOString()}>{formatDate(note.data.date)}</time>
+            </a>
+            {note.data.draft && ' (draft)'}
+          </p>
+          <h3>{note.data.link ? <a href={note.data.link}>{note.data.title} ↗</a> : note.data.title}</h3>
+          <div class="body">
+            <Content />
+          </div>
+          <Tags tags={note.data.tags} />
+        </li>
+      ))
+    }
+  </ul>
+</Base>
+
+<style>
+  .list p.muted {
+    margin: 0 0 0.2rem;
+  }
+  .list p.muted a {
+    color: inherit;
+  }
+  .body :global(p) {
+    margin: 0.5rem 0;
+  }
+</style>

@@ -1,0 +1,60 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Tags from '../../components/Tags.astro';
+import { formatDate, getDemos, getTalks } from '../../lib/content';
+import { getRepo, repoUrl } from '../../lib/github';
+
+export async function getStaticPaths() {
+  const demos = await getDemos();
+  return demos.map((demo) => ({ params: { id: demo.id }, props: { demo } }));
+}
+
+const { demo } = Astro.props;
+const { Content } = await render(demo);
+const { title, summary, repo, stack, liveUrl } = demo.data;
+const info = await getRepo(repo);
+
+// Talks that list this demo, or whose own repo is this one.
+const talks = (await getTalks()).filter(
+  (t) => t.data.repo === repo || t.data.demos.some((ref) => ref.id === demo.id),
+);
+---
+
+<Base title={title} description={summary}>
+  <p class="small"><a href="/demos/">← Demos</a></p>
+  <h1>{title}</h1>
+  <p class="lede">{summary}</p>
+  <Tags tags={stack} linked={false} />
+
+  <div class="actions">
+    {liveUrl && <a class="button" href={liveUrl}>Try it live ↗</a>}
+    <a class="button" href={info?.url ?? repoUrl(repo)}>View on GitHub</a>
+  </div>
+  {
+    info && (
+      <p class="muted small">
+        {repo} · ★ {info.stars}
+        {info.language && ` · ${info.language}`} · last updated {formatDate(info.pushedAt)}
+        {info.archived && ' · archived'}
+      </p>
+    )
+  }
+
+  <div class="prose"><Content /></div>
+
+  {
+    talks.length > 0 && (
+      <>
+        <h2>Used in</h2>
+        <ul>
+          {talks.map((t) => (
+            <li>
+              <a href={`/talks/${t.id}/`}>{t.data.title}</a>
+            </li>
+          ))}
+        </ul>
+      </>
+    )
+  }
+</Base>

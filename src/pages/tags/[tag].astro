@@ -1,0 +1,28 @@
+---
+import Base from '../../layouts/Base.astro';
+import WritingList from '../../components/WritingList.astro';
+import { getNotes, getPosts, slugifyTag } from '../../lib/content';
+
+export async function getStaticPaths() {
+  const items = [...(await getPosts()), ...(await getNotes())].sort(
+    (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
+  );
+  const byTag = new Map<string, { label: string; items: typeof items }>();
+  for (const item of items) {
+    for (const label of item.data.tags) {
+      const slug = slugifyTag(label);
+      if (!byTag.has(slug)) byTag.set(slug, { label, items: [] });
+      byTag.get(slug)!.items.push(item);
+    }
+  }
+  return [...byTag].map(([tag, { label, items }]) => ({ params: { tag }, props: { label, items } }));
+}
+
+const { label, items } = Astro.props;
+---
+
+<Base title={`Tagged “${label}”`}>
+  <p class="small"><a href="/tags/">← All tags</a></p>
+  <h1>Tagged “{label}”</h1>
+  <WritingList items={items} showKind />
+</Base>

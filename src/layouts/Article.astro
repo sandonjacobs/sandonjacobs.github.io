@@ -1,0 +1,56 @@
+---
+import Base from './Base.astro';
+import Tags from '../components/Tags.astro';
+import { formatDate } from '../lib/content';
+
+interface Props {
+  title: string;
+  description?: string;
+  date: Date;
+  updated?: Date;
+  tags?: string[];
+  canonicalUrl?: string;
+  /** For link notes: the page being linked to. */
+  link?: string;
+  back: { href: string; label: string };
+}
+const { title, description, date, updated, tags = [], canonicalUrl, link, back } = Astro.props;
+---
+
+<Base title={title} description={description} canonicalUrl={canonicalUrl} type="article">
+  <article>
+    <p class="small"><a href={back.href}>← {back.label}</a></p>
+    <h1>{title}</h1>
+    <p class="muted small">
+      <time datetime={date.toISOString()}>{formatDate(date)}</time>
+      {updated && <span> · updated <time datetime={updated.toISOString()}>{formatDate(updated)}</time></span>}
+    </p>
+    <Tags tags={tags} />
+    {
+      canonicalUrl && (
+        <p class="card small">
+          Originally published at <a href={canonicalUrl}>{new URL(canonicalUrl).hostname}</a>.
+        </p>
+      )
+    }
+    {
+      link && (
+        <p class="card small">
+          Link: <a href={link}>{link}</a>
+        </p>
+      )
+    }
+    <div class="prose">
+      <slot />
+    </div>
+  </article>
+</Base>
+
+<style>
+  .prose {
+    margin-top: 2rem;
+  }
+  .card {
+    margin-top: 1.25rem;
+  }
+</style>

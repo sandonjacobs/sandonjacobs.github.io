@@ -1,0 +1,78 @@
+---
+import { getEntries, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Tags from '../../components/Tags.astro';
+import DemoCard from '../../components/DemoCard.astro';
+import { formatDate, getTalks } from '../../lib/content';
+import { repoUrl } from '../../lib/github';
+
+export async function getStaticPaths() {
+  const talks = await getTalks();
+  return talks.map((talk) => ({ params: { id: talk.id }, props: { talk } }));
+}
+
+const { talk } = Astro.props;
+const { Content } = await render(talk);
+const { title, abstract, tags, repo, events, slidesUrl, videoUrl } = talk.data;
+const demos = (await getEntries(talk.data.demos)).filter((d) => import.meta.env.DEV || !d.data.draft);
+---
+
+<Base title={title} description={abstract} type="article">
+  <p class="small"><a href="/talks/">← Talks</a></p>
+  <h1>{title}</h1>
+  <Tags tags={tags} linked={false} />
+  <p class="lede abstract">{abstract}</p>
+
+  <div class="actions">
+    {slidesUrl && <a class="button" href={slidesUrl}>Slides</a>}
+    {videoUrl && <a class="button" href={videoUrl}>Video</a>}
+    {repo && <a class="button" href={repoUrl(repo)}>Demo code</a>}
+  </div>
+
+  <div class="prose"><Content /></div>
+
+  {
+    events.length > 0 && (
+      <>
+        <h2>Where I've given it</h2>
+        <table>
+          <tbody>
+            {events.map((e) => (
+              <tr>
+                <td>{e.url ? <a href={e.url}>{e.name}</a> : e.name}</td>
+                <td class="muted">{e.location}</td>
+                <td class="muted">{e.date && formatDate(e.date)}</td>
+                <td>
+                  {e.slidesUrl && <a href={e.slidesUrl}>slides</a>} {e.videoUrl && <a href={e.videoUrl}>video</a>}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </>
+    )
+  }
+
+  {
+    demos.length > 0 && (
+      <>
+        <h2>Related demos</h2>
+        <div class="demos">
+          {demos.map((demo) => (
+            <DemoCard demo={demo} />
+          ))}
+        </div>
+      </>
+    )
+  }
+</Base>
+
+<style>
+  .abstract {
+    margin-top: 1rem;
+  }
+  .demos {
+    display: grid;
+    gap: 1rem;
+  }
+</style>

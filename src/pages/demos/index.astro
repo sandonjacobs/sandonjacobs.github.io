@@ -1,0 +1,26 @@
+---
+import Base from '../../layouts/Base.astro';
+import DemoCard from '../../components/DemoCard.astro';
+import { getDemos } from '../../lib/content';
+
+const demos = await getDemos();
+---
+
+<Base title="Demos" description="Demo and example repositories by Sandon Jacobs.">
+  <h1>Demos</h1>
+  <p class="lede">
+    Example code for Kafka, Flink and the JVM. Most of these back a <a href="/talks/">talk</a>. All of them
+    are on <a href="https://github.com/sandonjacobs">GitHub</a>.
+  </p>
+  <div class="grid">
+    {demos.map((demo) => <DemoCard demo={demo} />)}
+  </div>
+</Base>
+
+<style>
+  .grid {
+    display: grid;
+    gap: 1rem;
+    margin-top: 1.5rem;
+  }
+</style>

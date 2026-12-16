@@ -1,0 +1,24 @@
+---
+import Base from '../layouts/Base.astro';
+import { SOCIAL } from '../consts';
+---
+
+<Base title="About" description="About Sandon Jacobs.">
+  <h1>About</h1>
+  <!-- TODO(Sandon): expand this into your full bio. It's also a good place for a CFP-ready speaker bio and headshot. -->
+  <p class="lede">
+    JVM developer at Confluent, an IBM company, working on Apache Kafka, Apache Flink and stream processing.
+  </p>
+  <p>
+    I write code in Java and Kotlin (and some Scala) and build demos that show how streaming systems behave in
+    practice: Kafka Streams, Flink and Flink Agents, Queues for Kafka (KIP-932), data contracts, and
+    managing Confluent Cloud with Terraform and GitOps. I'm also interested in testing approaches for streaming
+    apps, like property-based testing.
+  </p>
+  <p>Away from the keyboard: golf nut, #GirlDad, and #GoTarHeels.</p>
+
+  <h2>Find me elsewhere</h2>
+  <ul>
+    {SOCIAL.map((s) => <li><a href={s.href} rel="me">{s.label}</a></li>)}
+  </ul>
+</Base>
